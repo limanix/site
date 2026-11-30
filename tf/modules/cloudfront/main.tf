@@ -1,5 +1,5 @@
 resource "aws_cloudfront_origin_access_control" "site" {
-  name                              = "${local.name_prefix}-oac"
+  name                              = "${var.name_prefix}-oac"
   description                       = "Private S3 origin access for ${var.domain_name}"
   signing_behavior                  = "always"
   signing_protocol                  = "sigv4"
@@ -7,7 +7,7 @@ resource "aws_cloudfront_origin_access_control" "site" {
 }
 
 resource "aws_cloudfront_cache_policy" "site" {
-  name        = "${local.name_prefix}-cache"
+  name        = "${var.name_prefix}-cache"
   comment     = "Honor origin cache headers"
   max_ttl     = 31536000
   min_ttl     = 0
@@ -32,12 +32,12 @@ resource "aws_cloudfront_cache_policy" "site" {
 }
 
 resource "aws_cloudfront_response_headers_policy" "site" {
-  name    = "${local.name_prefix}-headers"
+  name    = "${var.name_prefix}-headers"
   comment = "Security headers for ${var.domain_name}"
 
   security_headers_config {
     content_security_policy {
-      content_security_policy = local.content_security_policy
+      content_security_policy = var.content_security_policy
       override                = true
     }
 
@@ -85,12 +85,12 @@ resource "aws_cloudfront_response_headers_policy" "site" {
 }
 
 resource "aws_cloudfront_function" "uri_rewrite" {
-  name    = "${local.name_prefix}-uri-rewrite"
+  name    = "${var.name_prefix}-uri-rewrite"
   comment = "Redirect www, .html and directory URLs"
   runtime = "cloudfront-js-2.0"
 
   code = replace(
-    replace(file("${path.module}/functions/uri-rewrite.js"), "DIRECTORIES", jsonencode(local.directories)),
+    replace(file("${path.module}/functions/uri-rewrite.js"), "DIRECTORIES", jsonencode(var.directories)),
     "CANONICAL_HOST", jsonencode(var.domain_name)
   )
   publish = true
@@ -104,18 +104,18 @@ resource "aws_cloudfront_distribution" "site" {
   enabled             = true
   is_ipv6_enabled     = true
 
-  aliases = var.domain_name == "limanix.dev" ? [var.domain_name, "www.${var.domain_name}"] : [var.domain_name]
+  aliases = var.aliases
 
   origin {
-    domain_name              = aws_s3_bucket.site.bucket_regional_domain_name
+    domain_name              = var.origin_domain_name
     origin_access_control_id = aws_cloudfront_origin_access_control.site.id
-    origin_id                = local.cloudfront_origin_id
+    origin_id                = var.origin_id
   }
 
   default_cache_behavior {
     response_headers_policy_id = aws_cloudfront_response_headers_policy.site.id
     cache_policy_id            = aws_cloudfront_cache_policy.site.id
-    target_origin_id           = local.cloudfront_origin_id
+    target_origin_id           = var.origin_id
     allowed_methods            = ["GET", "HEAD"]
     cached_methods             = ["GET", "HEAD"]
     viewer_protocol_policy     = "redirect-to-https"
@@ -148,8 +148,12 @@ resource "aws_cloudfront_distribution" "site" {
   }
 
   viewer_certificate {
-    acm_certificate_arn      = var.acm_certificate_arn
+    acm_certificate_arn      = var.certificate_arn
     minimum_protocol_version = "TLSv1.2_2021"
     ssl_support_method       = "sni-only"
+  }
+
+  lifecycle {
+    prevent_destroy = true
   }
 }

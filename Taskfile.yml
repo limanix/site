@@ -58,6 +58,27 @@ tasks:
           CONTAINER_PORTS: "127.0.0.1:5174:5174"
           CMD: "sh -c 'npm install && exec npm run dev -- --host 0.0.0.0 --port 5174'"
 
+  terraform/plan:
+    desc: Run terraform plan
+    requires:
+      vars:
+        - name: ROOT
+          enum: [static, logs]
+        - TF_STATE_BUCKET
+        - TF_STATE_KEY
+        - TF_STATE_REGION
+    cmds:
+      - task: terraform:plan
+        vars:
+          TERRAFORM_DIR: 'tf/{{.ROOT}}'
+          INIT_ARGS: >-
+            -input=false -reconfigure -lockfile=readonly
+            -backend-config=use_lockfile=true
+            -backend-config=encrypt=true
+            {{printf "-backend-config=bucket=%s" .TF_STATE_BUCKET | shellQuote}}
+            {{printf "-backend-config=region=%s" .TF_STATE_REGION | shellQuote}}
+            {{printf "-backend-config=key=%s" .TF_STATE_KEY | shellQuote}}
+
   ci/node/build:
     desc: Build static
     requires: &app
@@ -95,19 +116,7 @@ tasks:
   ci/terraform/validate:
     desc: Run terraform validation
     cmds:
-      - task: terraform:validate
-
-  ci/terraform/plan:
-    desc: Run terraform plan
-    requires:
-      vars: [TF_STATE_BUCKET, TF_STATE_KEY, TF_STATE_REGION]
-    cmds:
-      - task: terraform:plan
+      - for: [tf/static, tf/logs]
+        task: terraform:validate
         vars:
-          INIT_ARGS: >-
-            -input=false -reconfigure -lockfile=readonly
-            -backend-config=use_lockfile=true
-            -backend-config=encrypt=true
-            {{printf "-backend-config=bucket=%s" .TF_STATE_BUCKET | shellQuote}}
-            {{printf "-backend-config=region=%s" .TF_STATE_REGION | shellQuote}}
-            {{printf "-backend-config=key=%s" .TF_STATE_KEY | shellQuote}}
+          TERRAFORM_DIR: '{{.ITEM}}'

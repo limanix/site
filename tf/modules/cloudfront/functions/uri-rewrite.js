@@ -1,38 +1,38 @@
-const errorPage = '/404.html';
 const canonicalHost = CANONICAL_HOST;
 const directories = DIRECTORIES;
+const errorPage = '/404.html';
 
 
 function handler(event) {
   const request = event.request;
   const uri = request.uri;
 
-  if (isWwwHost(request)) {
+  if (www(request)) {
     return redirect('https://' + canonicalHost + uri + queryString(request));
   }
   if (uri.endsWith('.html') && uri !== errorPage) {
-    return redirect(withoutHtml(uri));
+    return redirect(withoutHtml(uri) + queryString(request));
   }
   if (directories[uri] === true) {
-    return redirect(uri + '/');
+    return redirect(uri + '/' + queryString(request));
   }
 
   request.uri = fileInBucket(uri);
   return request;
 }
 
-function isWwwHost(request) {
+function www(request) {
   return request.headers.host.value.toLowerCase() === 'www.' + canonicalHost;
 }
 
 function queryString(request) {
   const pairs = [];
 
-  Object.keys(request.querystring).forEach(function (name) {
+  Object.keys(request.querystring).forEach(function(name) {
     const parameter = request.querystring[name];
     const values = parameter.multiValue || [parameter];
 
-    values.forEach(function (item) {
+    values.forEach(function(item) {
       pairs.push(name + '=' + item.value);
     });
   });

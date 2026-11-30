@@ -37,12 +37,12 @@
 /docs/dist/
 
 # Terraform
-/tf/.terraform/
-/tf/.terraform.tfstate.lock.info
-/tf/*.tfstate
-/tf/*.tfstate.*
-/tf/*.tfplan
-/tf/tfplan
-/tf/*.tfvars
-/tf/*.tfvars.json
-!/tf/*.tfvars.example
+/tf/**/.terraform/
+/tf/**/.terraform.tfstate.lock.info
+/tf/**/*.tfstate
+/tf/**/*.tfstate.*
+/tf/**/*.tfplan
+/tf/**/tfplan
+/tf/**/*.tfvars
+/tf/**/*.tfvars.json
+!/tf/**/*.tfvars.example

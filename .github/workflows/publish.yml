@@ -51,9 +51,36 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  infra:
+    name: Infra ${{ github.ref_name }}
+    needs: verify
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        with:
+          aws-region: ${{ vars.AWS_REGION }}
+          role-to-assume: ${{ vars.AWS_TERRAFORM_DEPLOY_ROLE_ARN }}
+          role-session-name: infra-${{ github.run_id }}
+      - name: Apply shared infrastructure
+        uses: mr-chelyshkin/actions/terraform-apply@772ed02edbc40cbc539a507e0f55972da7cc7c8e # v3
+        env:
+          TF_VAR_aws_region: ${{ vars.AWS_REGION }}
+        with:
+          working-directory: tf/logs
+          terraform-state-bucket: ${{ vars.TF_STATE_BUCKET }}
+          terraform-state-key: ${{ vars.LOGS_TF_STATE_KEY }}
+          terraform-state-region: ${{ vars.TF_STATE_REGION }}
+
   deploy:
     name: Deploy ${{ matrix.app }} ${{ github.ref_name }}
-    needs: build
+    needs: [build, infra]
     strategy:
       fail-fast: false
       matrix:
@@ -74,7 +101,7 @@ jobs:
       id-token: write
     with:
       artifact-name: static-${{ matrix.app }}-${{ github.sha }}
-      working-directory: tf
+      working-directory: tf/static
       aws-region: ${{ vars.AWS_REGION }}
       terraform-state-bucket: ${{ vars.TF_STATE_BUCKET }}
       terraform-state-key: ${{ matrix.state-key }}

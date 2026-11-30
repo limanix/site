@@ -32,8 +32,13 @@ updates:
       - deps
 
   - package-ecosystem: terraform
-    directory: /tf
+    directories:
+      - /tf/static
+      - /tf/logs
     schedule:
       interval: weekly
+    groups:
+      terraform:
+        patterns: ['*']
     labels:
       - deps

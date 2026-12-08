@@ -69,9 +69,10 @@ defaults, support status and rules for selecting several lines. A later catalog
 release may change a default. Select a line explicitly when you need to keep it.
 
 For software that needs no module configuration, use `[nixos] packages`. For
-example, `modules = ["lmx:k9s"]` selects K9s with the catalog's theme integration,
-and `packages = ["k9s"]` installs the standard Nixpkgs package. Use one of those
-entries to install K9s. See [Modules and packages](/config/modules).
+example, `modules = ["lmx:k9s"]` selects K9s with the catalog's theme
+integration, and `packages = ["k9s"]` installs the standard Nixpkgs package. Use
+one of those entries to install K9s. See
+[Modules and packages](/config/modules).
 
 For your own settings or services, write a module and select it as
 `third-party:NAME`. See [Custom modules](/modules/custom).

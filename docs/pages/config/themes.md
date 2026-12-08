@@ -24,14 +24,15 @@ the new colors.
 <PreviewGallery kind="themes" />
 
 Each preview shows the VM's own tmux, Neovim, `eza -l` and `git diff` through
-delta, using the named theme's default terminal colors and 16 ANSI colors.
-The default `system` theme follows the colors of your terminal.
+delta, using the named theme's default terminal colors and 16 ANSI colors. The
+default `system` theme follows the colors of your terminal.
 
 ## How the tools take the colors
 
-A named theme supplies 18 colors by role and a separate palette of 16 ANSI colors
-for terminal output. Catalog tools use roles such as `selection` for selected text,
-`red` for errors and `accent` for the active pane or current window.
+A named theme supplies 18 colors by role and a separate palette of 16 ANSI
+colors for terminal output. Catalog tools use roles such as `selection` for
+selected text, `red` for errors and `accent` for the active pane or current
+window.
 
 | Role | Draws |
 | -- | -- |
@@ -51,13 +52,13 @@ use the theme's 16 ANSI colors. See [Neovim](/modules/neovim#use) and
 [AstroNvim](/modules/astronvim#personal-configuration).
 
 tmux sets its pane defaults and ANSI palette. In a direct interactive
-`limanix shell` session, the client sets the foreground and background when
-it can read and restore both original values. It also sets the ANSI palette
-when it can read and restore all 16 slots. The terminal gets its original
-RGB values back when the session ends. If the terminal does not report its
-foreground or background, the shell opens with its existing colors. Terminals
-that treat restored RGB values as overrides, including Ghostty 1.4.0, may keep
-using those values when you change the terminal profile later in the same tab.
+`limanix shell` session, the client sets the foreground and background when it
+can read and restore both original values. It also sets the ANSI palette when it
+can read and restore all 16 slots. The terminal gets its original RGB values
+back when the session ends. If the terminal does not report its foreground or
+background, the shell opens with its existing colors. Terminals that treat
+restored RGB values as overrides, including Ghostty 1.4.0, may keep using those
+values when you change the terminal profile later in the same tab.
 
 The `lmx:k9s` module uses the palette as a fallback skin. See
 [CLI tools](/modules/cli-tools#colors) for settings used by command-line tools.
@@ -66,8 +67,8 @@ The `lmx:k9s` module uses the palette as a fallback skin. See
 
 With `system`, `limanix shell` leaves the terminal's default foreground,
 background and ANSI palette in place. tmux panes use those terminal defaults.
-Tools that use indexed colors follow the terminal palette. Some tools have
-their own color settings.
+Tools that use indexed colors follow the terminal palette. Some tools have their
+own color settings.
 
 | Tool | With `system` |
 | -- | -- |

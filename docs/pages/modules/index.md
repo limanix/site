@@ -68,9 +68,13 @@ Some modules offer version lines. `lmx:NAME` selects the default;
 defaults, support status and rules for selecting several lines. A later catalog
 release may change a default. Select a line explicitly when you need to keep it.
 
-For software that needs no module configuration, use `[nixos] packages`; see
-[Modules and packages](/config/modules). For your own settings or services,
-[write a module](/modules/custom) and select it as `third-party:NAME`.
+For software that needs no module configuration, use `[nixos] packages`. For
+example, `modules = ["lmx:k9s"]` selects K9s with the catalog's theme integration,
+and `packages = ["k9s"]` installs the standard Nixpkgs package. Use one of those
+entries to install K9s. See [Modules and packages](/config/modules).
+
+For your own settings or services, write a module and select it as
+`third-party:NAME`. See [Custom modules](/modules/custom).
 
 ## Help inside the VM
 
@@ -101,7 +105,7 @@ the shell presets replace. Replace them as follows:
 | `lmx:git` | Part of the CLI tools |
 | `lmx:gh` | Part of the `terminal` preset; `packages = ["gh"]` with `minimal` |
 | `lmx:lazydocker` | Part of `lmx:docker` |
-| `lmx:k9s`, `lmx:minikube` | `packages = ["k9s", "minikube"]` |
+| `lmx:minikube` | `packages = ["minikube"]` |
 | `lmx:helm`, `lmx:terraform`, `lmx:taskfile` | `packages = ["unstable:kubernetes-helm", "unstable:terraform", "unstable:go-task"]` |
 | `lmx:codex`, `lmx:aws` | `packages = ["unstable:codex", "unstable:awscli2"]` |
 

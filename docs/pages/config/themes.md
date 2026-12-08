@@ -1,11 +1,11 @@
 ---
-description: Choose one theme in limanix.toml, and every tool in the VM draws with its colors.
+description: How named and system themes color the LimaNix shell, tmux, editors and catalog tools.
 ---
 
 # Themes
 
-One `[theme]` table in `limanix.toml` colors the whole VM: `lmx`, the prompt,
-tmux, the editor and the other tools of the catalog draw with the same palette.
+Choose a named theme in `[theme]` of `limanix.toml` to give `lmx`, the prompt,
+tmux, the editor and other tools in the catalog a shared palette.
 
 ::: code-group
 
@@ -24,15 +24,14 @@ the new colors.
 <PreviewGallery kind="themes" />
 
 Each preview shows the VM's own tmux, Neovim, `eza -l` and `git diff` through
-delta, drawn in a terminal with the theme. `system`, the default, has no
-preview: it takes the colors of your terminal.
+delta, using the named theme's default terminal colors and 16 ANSI colors.
+The default `system` theme follows the colors of your terminal.
 
 ## How the tools take the colors
 
-A theme is a palette of 18 colors, each with a role. Every tool draws the same
-kind of part with the same role, which keeps the tools alike: a selection takes
-`selection`, an error takes `red`, the active pane and the current window take
-`accent`.
+A named theme supplies 18 colors by role and a separate palette of 16 ANSI colors
+for terminal output. Catalog tools use roles such as `selection` for selected text,
+`red` for errors and `accent` for the active pane or current window.
 
 | Role | Draws |
 | -- | -- |
@@ -46,38 +45,43 @@ kind of part with the same role, which keeps the tools alike: a selection takes
 | `accent` | The theme's signature color: focus, the active item, highlights |
 | `red`, `orange`, `yellow`, `green`, `cyan`, `blue`, `purple`, `pink` | Hues; red marks errors, yellow warnings, green success |
 
-The editor is the exception:
-[AstroNvim](/modules/astronvim#personal-configuration) and
-[Neovim](/modules/neovim#use) load the theme's own Neovim colorscheme, which its
-authors made from the same palette. Each module page names the settings that
-carry its colors; [CLI tools](/modules/cli-tools#colors) lists them for the
-command-line tools.
+Neovim and the bundled AstroNvim setup load the theme's own editor colorscheme,
+including its background. With truecolor enabled, new embedded terminal buffers
+use the theme's 16 ANSI colors. See [Neovim](/modules/neovim#use) and
+[AstroNvim](/modules/astronvim#personal-configuration).
+
+tmux sets its pane defaults and ANSI palette. In a direct interactive
+`limanix shell` session, the client sets the foreground and background when
+it can read and restore both original values. It also sets the ANSI palette
+when it can read and restore all 16 slots. The terminal gets its original
+RGB values back when the session ends. If the terminal does not report its
+foreground or background, the shell opens with its existing colors. Terminals
+that treat restored RGB values as overrides, including Ghostty 1.4.0, may keep
+using those values when you change the terminal profile later in the same tab.
+
+The `lmx:k9s` module uses the palette as a fallback skin. See
+[CLI tools](/modules/cli-tools#colors) for settings used by command-line tools.
 
 ## The system theme
 
-With `system`, the VM draws in the 16 colors of your terminal's theme on the
-Mac, on its background. When you change that theme, or the terminal switches
-between light and dark, the VM follows at once; there is nothing to apply. A few
-tools keep colors of their own:
+With `system`, `limanix shell` leaves the terminal's default foreground,
+background and ANSI palette in place. tmux panes use those terminal defaults.
+Tools that use indexed colors follow the terminal palette. Some tools have
+their own color settings.
 
 | Tool | With `system` |
 | -- | -- |
 | AstroNvim | Catppuccin text colors on a transparent background: Latte on a light terminal background, Mocha on a dark one |
 | Harlequin and Posting | The colors of `catppuccin-mocha` |
-| Neovim | Neovim's own colorscheme |
-
-## Match your terminal
-
-A theme paints the backgrounds of tmux, Neovim and the full-screen tools, while
-AstroNvim and the output of the shell itself sit on the terminal's background.
-Choose the same theme in your terminal on the Mac, or a terminal theme with a
-close background.
+| K9s | K9s's usual skin settings |
+| Neovim | Neovim's own colorscheme and embedded terminal settings |
 
 ## Your own settings
 
-Settings you make in a tool itself take precedence: a personal configuration
-file, a variable in the `[env]` table or a line in a startup file replaces the
-theme's value. `NO_COLOR` or `TERM=dumb` turn the colors of `lmx` off.
+Use each tool's own [configuration options](/modules/) to customize its
+appearance. For example, a Neovim `TermOpen` autocommand can override individual
+ANSI slots in a terminal buffer. `NO_COLOR` or `TERM=dumb` turn the colors of
+`lmx` off.
 
 A new theme is added in the catalog; the
 [catalog contract](https://github.com/limanix/modules/blob/main/catalog/README.md#colors-and-themes)
